@@ -160,6 +160,7 @@
     border: 1px solid var(--border); border-radius: var(--radius-md);
     padding: 9px 11px; line-height: 1.45;
   }
+  .transcript-wrap textarea[readonly] { cursor: default; }
   .transcript-wrap textarea::placeholder { color: var(--muted-2); }
   .transcript-wrap textarea:focus {
     outline: none; border-color: var(--accent); background: var(--card);
@@ -454,8 +455,8 @@
           <button class="btn" id="setup-mic-check-modal-btn" type="button">🎤 Check your microphone</button>
           <span class="mic-status" id="mic-status">Not checked yet.</span>
         </div>
-        <p class="lede" style="margin-top:10px;">No microphone, or prefer not to use one? You can still take the
-          whole test — type your answers in the transcript box on each question.</p>
+        <p class="lede" style="margin-top:10px;">You answer by speaking, so the test needs a working microphone and
+          Chrome, Edge or Safari. What you say is transcribed live and can't be edited.</p>
       </div>
       <div class="card" id="setup-sample-card" style="display:none;">
         <h2>Sample question <span class="practice-badge">practice — not scored</span></h2>
@@ -783,6 +784,11 @@ const SPEECH_RETRY = {
   fatalErrors: ["not-allowed", "service-not-allowed"]
 };
 
+// Chrome hands results from a recognizer that is still shutting down to the next one it starts, so one
+// answer's words could land in the next question's box. Each capture waits for the previous recognizer's
+// "end" (or 1.5 s) before starting its own.
+let _speechIdle = Promise.resolve();
+
 function startVoiceCapture(stream, opts) {
   opts = opts || {};
   let recorder = null;
@@ -894,7 +900,9 @@ function startVoiceCapture(stream, opts) {
     } catch (e) { return false; }
   }
 
-  if (SR && !serverSTT && !openRecognition()) scheduleRestart();
+  if (SR && !serverSTT) {
+    _speechIdle.then(() => { if (!stopped && !openRecognition()) scheduleRestart(); });
+  }
 
   async function transcribeRecording(blob) {
     if (!blob || !blob.size || !Scribe) return "";
@@ -935,7 +943,14 @@ function startVoiceCapture(stream, opts) {
       stopped = true;
       if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
 
-      if (recognition) { try { recognition.stop(); } catch (e) {} }
+      if (recognition) {
+        const inst = recognition;
+        _speechIdle = new Promise((resolve) => {
+          const t = setTimeout(resolve, 1500);
+          try { inst.addEventListener("end", () => { clearTimeout(t); resolve(); }, { once: true }); } catch (e) { resolve(); }
+        });
+        try { inst.stop(); } catch (e) {}
+      }
       stopPromise = new Promise((resolve) => {
         if (!recorder || recorder.state === "inactive") { resolve(null); return; }
         recorder.onstop = () => {
@@ -1638,7 +1653,7 @@ const App = {
         statusEl.textContent = "Mic works.";
         statusEl.className = "mic-status ok";
       } catch (e) {
-        statusEl.textContent = "No microphone access — you can still type your answers.";
+        statusEl.textContent = "No microphone access — allow the microphone in your browser to take the test.";
         statusEl.className = "mic-status err";
       }
       this.revealSample();
@@ -1657,6 +1672,7 @@ const App = {
   },
 
   startTest() {
+    if (this._abortPrompt) { try { this._abortPrompt(); } catch (e) {} this._abortPrompt = null; }
     this.currentIndex = 0;
     this.sittingDetail = [];
     document.getElementById("test-form-sub").textContent =
@@ -1700,8 +1716,8 @@ const App = {
       <div class="rec-status"><span class="rec-dot" id="pf-rec-dot"></span><span id="pf-rec-label">Not started</span></div>
       <div class="rec-msg" id="pf-rec-msg" style="display:none;"></div>
       <div class="transcript-wrap">
-        <div class="transcript-label"><span>Your response ${this.serverSpeech ? "(transcribed when the window closes — editable)" : this.recognitionSupported ? "(live transcript — editable)" : "(type your answer — speech recognition unavailable in this browser)"}</span></div>
-        <textarea id="pf-transcript" placeholder="${this.serverSpeech ? "Speak — your words will appear here once the response window closes." : this.recognitionSupported ? "Speak — your words will appear here. You can edit anytime." : "Type your Spanish response here."}"></textarea>
+        <div class="transcript-label"><span>Your response ${this.serverSpeech ? "(transcribed when the window closes)" : this.recognitionSupported ? "(live transcript)" : "(speech recognition is unavailable in this browser — use Chrome, Edge or Safari)"}</span></div>
+        <textarea id="pf-transcript" readonly placeholder="${this.serverSpeech ? "Speak — your words will appear here once the response window closes." : this.recognitionSupported ? "Speak — your words will appear here." : "Open this test in Chrome, Edge or Safari to answer by speaking."}"></textarea>
       </div>
       <div class="step-footer">
         <span class="hint"></span>
@@ -1754,11 +1770,11 @@ const App = {
             recDot.classList.remove("warn");
             recDot.classList.add("live");
             recLabel.textContent = "Recording...";
-            if (recDropped) recMsg("Speech recognition dropped out for a moment and reconnected — check the transcript below and add anything that went missing.");
+            if (recDropped) recMsg("Speech recognition dropped out for a moment and reconnected. Words said during the gap may be missing from the transcript.");
           } else if (state === "lost") {
             recDot.classList.remove("live", "warn");
             recLabel.textContent = "Speech recognition stopped";
-            recMsg("Speech recognition stopped and could not restart — type the rest of your answer in the box below.");
+            recMsg("Speech recognition stopped and could not restart. Press Finish answer to go on; the next question starts it again.");
           }
         }
       });
