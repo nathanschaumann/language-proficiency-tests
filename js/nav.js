@@ -56,6 +56,9 @@
     "  .navbar-links a { padding-left: 7px; padding-right: 7px; }",
     "  .site-footer { line-height: 1.3; padding: 4px 10px; height: auto; min-height: 24px; white-space: normal; text-align: center; } }",
     ".site-footer a { color: inherit; text-decoration: underline; }",
+    /* Touch: a 32px-tall tap area for the footer link without making the bar taller. */
+    "@media (max-width: 820px), (max-height: 500px), (pointer: coarse) { .site-footer { overflow: visible; } .site-footer a { display: inline-block; padding: 10px 6px; margin: -10px -6px; } }",
+    "@media (max-width: 560px) { body:not(.in-test) .step-body { padding-bottom: 64px; } main { padding-bottom: 72px !important; } }",
     "@media (max-width: 560px) { :root { --nav-h: 94px; } .navbar { min-height: 70px; padding-top: 4px; padding-bottom: 4px;",
     "  align-content: center; row-gap: 4px; }",
     "  .navbar-left { flex: 1 0 100%; } .navbar-links { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; row-gap: 4px; } }"
