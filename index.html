@@ -47,7 +47,12 @@
   .start-header p.pitch-refund { font-size: var(--fs-sm); }
   .start-header p.pitch-refund a { color: var(--accent-text); }
   .hub-code-link { font-size: var(--fs-sm); color: var(--accent-text); white-space: nowrap; }
-  @media (max-width: 560px) { .start-header h1.pitch { font-size: var(--fs-xl); } }
+  .hub-foot { flex-wrap: wrap; }
+  button.hub-start { white-space: nowrap; }
+  @media (max-width: 560px) {
+    .start-header h1.pitch { font-size: var(--fs-xl); }
+    .start-header p.pitch-price { font-size: var(--fs-base); }
+  }
 
   .start-header h1 { font-size: var(--fs-lg); font-weight: 700; }
   .start-header p { color: var(--muted); margin-top: 4px; font-size: var(--fs-base); }

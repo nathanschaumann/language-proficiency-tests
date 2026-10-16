@@ -1,33 +1,60 @@
 # Language Proficiency Practice Tests
 
-Listening, reading and speaking practice tests in Spanish, Portuguese, Russian and Armenian, for self-study and as a working example of how to build and check proficiency-style assessments. Static site: no server, no accounts, no build step.
+Find out your Spanish speaking level before test day. Listening tests in Spanish, Portuguese and Russian and a Portuguese reading test are free and run in the browser. The 14-question Spanish speaking test costs $10 per sitting and is rated by Claude on the server.
 
-Built inside my private study app from August 2026; published here as a standalone copy on 29 September 2026.
+Live at https://tests.nathanslanguagelearningapp.com. The old address (nschaumann.com/language-proficiency-tests/, served by GitHub Pages from this repo) forwards there: a short script at the top of every page's `<head>` sends the visitor to the same path on the new domain. The server strips that block, so it never runs on the new domain or locally.
 
 Inspired by the ACTFL Proficiency Guidelines. Not affiliated with or endorsed by ACTFL; results are not official ratings.
 
 ## What is included
 
-- **Listening**: Portuguese (35 passages), Spanish (25, five regional varieties), Russian (25), with audio. Each recording plays once.
-- **Reading**: Portuguese (40 passages), five minutes each, forward only.
-- **Speaking**: a 14-question Spanish test, plus speaking and writing practice in Spanish, Armenian and Russian.
-- **Results** page with your saved sittings, and a labeled sample graded speaking result.
+- **Listening** (free): Portuguese (35 passages), Spanish (25, five regional varieties), Russian (25), with audio. Each recording plays once.
+- **Reading** (free): Portuguese (40 passages), five minutes each, forward only.
+- **Speaking** ($10): a 14-question Spanish test with a self-assessment first, rated as a whole sample.
+- **Results** page with the sittings saved in this browser, and a labeled sample graded speaking result.
 
-Listening and reading walk through blocks of five passages at one level, then look up a level in a score table. See [METHOD.md](METHOD.md) for how passages were pitched to levels, how they were checked, and the limits.
+See [METHOD.md](METHOD.md) for how passages were pitched to levels, how they were checked, and the limits.
 
-## Run it
+## How paying works
 
-    python3 -m http.server 8000
+1. "Start speaking test — $10" calls `POST /api/checkout`, which creates a Stripe Checkout Session and sends the visitor to Stripe.
+2. Stripe returns them to `speaking.html?session_id=...`. The page calls `POST /api/redeem`, which checks the session is paid and issues one test code per session (asking again returns the same code). The code is shown and kept in the browser.
+3. After the 14 answers, `POST /api/grade` sends the code and the answers. The server builds the Claude request itself (prompts come from `content/prompts.json`, never from the browser), and marks the code spent only after a rating succeeds. If the grader fails, the answers are saved and the code stays usable.
+4. `GET /api/code/<code>` reports unused / in progress / spent, so the code can be entered on another device to start the test, retry a failed rating, or see the result.
 
-Then open http://localhost:8000. It also works on GitHub Pages. Sittings are saved only in your browser (localStorage). Browser check: `node tests/e2e.mjs` (needs Chrome; audio is muted and no real API call is made).
+Codes, saved answers and results live in `DATA_DIR/codes.json` (atomic writes under a lock). Every `/api` route is rate-limited per IP. Logs carry the method, path and status only; codes, session ids and keys are never logged.
 
-## Speaking needs your own API key
+## Environment variables
 
-Speaking and writing are graded by Claude, called straight from your browser with a key you paste in the "Grading key" box.
+| Variable | Required | What it is |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | yes | Key used for grading. |
+| `ANTHROPIC_WORKSPACE_ID` | no | Sent as the `anthropic-workspace-id` header when set. |
+| `STRIPE_SECRET_KEY` | yes | A restricted key with Checkout Sessions write and Products/Prices write. |
+| `STRIPE_PRICE_ID` | no | The $10 price. If unset, the server finds or creates a $10.00 USD one-time price for the product "Spanish speaking test" (lookup key `lpt_speaking_test_usd_1000`) and caches it. |
+| `PUBLIC_BASE_URL` | yes in production | e.g. `https://tests.nathanslanguagelearningapp.com`; used for Stripe's return addresses. |
+| `DATA_DIR` | yes in production | A persistent volume path for the code store. Default `./data` (gitignored). |
+| `PORT` | set by Railway | Listen port. With `PORT` set the server binds 0.0.0.0, otherwise 127.0.0.1:8000. |
+| `TRUST_PROXY` | no | `1` to take the client IP from `X-Forwarded-For` for rate limiting. Automatic on Railway. |
 
-- The key stays in your browser. It goes only to api.anthropic.com. By default it lives in memory for the tab; "remember on this device" is opt-in.
-- Grading spends **your** API credits. Estimate: about $0.14 for the 14-question test, about $0.13 for a 5-question practice, about $0.10 for one question. Assumptions are in the box (Claude Opus 5 for rating, Claude Sonnet 5 for the mistake check, list prices as of 2026-09-25).
-- Speech-to-text is your browser's built-in recognition (Chrome, Edge, Safari). The browser vendor may process the audio. You can type answers instead.
+Nothing secret is in the code or the browser.
+
+## Run it locally
+
+    python3 server.py
+
+Then open http://localhost:8000. Python 3 standard library only, no install step. Without Stripe and Anthropic keys the free tests work and the speaking test shows "not set up yet" on purchase.
+
+Deploy: Railway (`Procfile`, `railpack.json`, `railway.json`, health check `/api/health`). Attach a volume and point `DATA_DIR` at it.
+
+## Tests
+
+- Server: `python3 -m unittest discover -s tests -p 'test_*.py'`. Stripe and Anthropic are faked; no network calls.
+- Browser: `node tests/e2e.mjs` (needs Chrome). Runs the real server through `tests/fake_server.py` with faked Stripe and Anthropic, plays the Stripe page itself, and fails if any request leaves the local server. Audio is muted.
+
+## Cost per sale
+
+About $0.14 of Claude usage per graded sitting (Claude Opus 5, one rating call, list prices as of 2026-09-25), plus Stripe's fee (2.9% + $0.30 on a US card, $0.59 on $10). About $9.27 left per sale before refunds.
 
 ## Where the content comes from
 
@@ -37,6 +64,6 @@ Speaking and writing are graded by Claude, called straight from your browser wit
 
 ## Licenses
 
-- Code (html, js, css, tests): MIT, see [LICENSE](LICENSE).
+- Code (html, js, css, server, tests): MIT, see [LICENSE](LICENSE).
 - Passages, questions and prompts (`content/`): CC BY 4.0.
 - Audio (`audio/`): generated with ElevenLabs; check their terms before reusing it.

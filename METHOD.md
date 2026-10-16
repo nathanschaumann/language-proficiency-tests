@@ -23,7 +23,7 @@ A sitting is a walk through blocks of five passages. It starts at Advanced Low. 
 
 ## Speaking rubric
 
-Claude rates the whole sample, not question by question. The floor is the level sustained across the routine questions. The ceiling is where language breaks down on the harder questions: losing the time frame, dropping to strung-together sentences, or running out of vocabulary. Rehearsed answers are discounted. The test form chosen in the self-assessment caps the highest level printed. Practice sittings also give a level per answer and a list of grammar and word-choice mistakes, each quoted from the answer. Prompt and rubric text are in `js/grading.js`.
+Claude rates the whole sample, not question by question. The floor is the level sustained across the routine questions. The ceiling is where language breaks down on the harder questions: losing the time frame, dropping to strung-together sentences, or running out of vocabulary. Rehearsed answers are discounted. The test form chosen in the self-assessment caps the highest level printed. One rating call per sitting (Claude Opus 5, medium effort), made by the server. Prompt and rubric text are in `server.py`.
 
 ## Limitations
 
