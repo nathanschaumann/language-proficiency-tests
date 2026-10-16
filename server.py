@@ -535,7 +535,7 @@ class Handler(BaseHTTPRequestHandler):
             ("payment_intent_data[metadata][product]", PRODUCT_TAG),
         ])
         url = session.get("url")
-        if not isinstance(url, str) or not url.startswith("https://"):
+        if not isinstance(url, str) or not url.startswith("https://checkout.stripe.com/"):
             raise UpstreamError("payment provider error")
         self.send_json(200, {"url": url})
 
