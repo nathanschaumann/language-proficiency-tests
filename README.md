@@ -17,7 +17,7 @@ See [METHOD.md](METHOD.md) for how passages were pitched to levels, how they wer
 
 ## How paying works
 
-1. "Start speaking test — $10" calls `POST /api/checkout`, which creates a Stripe Checkout Session and sends the visitor to Stripe.
+1. "Start speaking test — $10" calls `POST /api/checkout`, which creates a Stripe Checkout Session with Managed Payments on (Stripe is merchant of record and handles sales tax/VAT; needs Managed Payments activated in the Stripe Dashboard) and sends the visitor to Stripe.
 2. Stripe returns them to `speaking.html?session_id=...`. The page calls `POST /api/redeem`, which checks the session is paid and issues one test code per session (asking again returns the same code). The code is shown and kept in the browser.
 3. After the 14 answers, `POST /api/grade` sends the code and the answers. The server builds the Claude request itself (prompts come from `content/prompts.json`, never from the browser), and marks the code spent only after a rating succeeds. If the grader fails, the answers are saved and the code stays usable.
 4. `GET /api/code/<code>` reports unused / in progress / spent, so the code can be entered on another device to start the test, retry a failed rating, or see the result.
@@ -54,7 +54,7 @@ Deploy: Railway (`Procfile`, `railpack.json`, `railway.json`, health check `/api
 
 ## Cost per sale
 
-About $0.14 of Claude usage per graded sitting (Claude Opus 5, one rating call, list prices as of 2026-09-25), plus Stripe's fee (2.9% + $0.30 on a US card, $0.59 on $10). About $9.27 left per sale before refunds.
+About $0.14 of Claude usage per graded sitting (Claude Opus 5, one rating call, list prices as of 2026-09-25), plus Stripe's fee (2.9% + $0.30 on a US card) and the Managed Payments fee (3.5%): about $0.94 on $10. About $8.92 left per sale before refunds. The price is tax-inclusive (product tax code `txcd_20060058`), so tax comes out of the $10.
 
 ## Where the content comes from
 

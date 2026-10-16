@@ -54,6 +54,10 @@ PRODUCT_NAME = "Spanish speaking test"
 PRODUCT_TAG = "lpt_speaking_test"
 PRICE_LOOKUP_KEY = "lpt_speaking_test_usd_1000"
 PRICE_CENTS = 1000
+# Stripe Managed Payments (Stripe is merchant of record) needs an eligible tax code and a recent API
+# version. "Training Services - Self-study Web-based"; price is tax-inclusive so buyers see a flat $10.
+PRODUCT_TAX_CODE = "txcd_20060058"
+STRIPE_API_VERSION = os.environ.get("STRIPE_API_VERSION", "").strip() or "2026-04-22.dahlia"
 STRIPE_API = "https://api.stripe.com/v1"
 SESSION_ID_RE = re.compile(r"^cs_(test|live)_[A-Za-z0-9]{8,200}$")
 
@@ -175,7 +179,8 @@ def stripe_call(method, path, params=None):
             url += "?" + data
     else:
         body = data.encode()
-    headers = {"Authorization": "Bearer " + key, "Content-Type": "application/x-www-form-urlencoded"}
+    headers = {"Authorization": "Bearer " + key, "Content-Type": "application/x-www-form-urlencoded",
+               "Stripe-Version": STRIPE_API_VERSION}
     status, raw = http_request(method, url, headers, body, timeout=30)
     try:
         obj = json.loads(raw.decode("utf-8") or "{}")
@@ -206,7 +211,8 @@ def price_id():
         else:
             made = stripe_call("POST", "/prices", [
                 ("currency", "usd"), ("unit_amount", str(PRICE_CENTS)), ("lookup_key", PRICE_LOOKUP_KEY),
-                ("product_data[name]", PRODUCT_NAME)])
+                ("tax_behavior", "inclusive"),
+                ("product_data[name]", PRODUCT_NAME), ("product_data[tax_code]", PRODUCT_TAX_CODE)])
             pid = made["id"]
         _price_cache["id"] = pid
         return pid
@@ -527,6 +533,7 @@ class Handler(BaseHTTPRequestHandler):
         base = self.base_url()
         session = stripe_call("POST", "/checkout/sessions", [
             ("mode", "payment"),
+            ("managed_payments[enabled]", "true"),
             ("line_items[0][price]", price_id()),
             ("line_items[0][quantity]", "1"),
             ("success_url", base + "/speaking.html?session_id={CHECKOUT_SESSION_ID}"),
