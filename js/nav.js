@@ -65,7 +65,7 @@
   ].join("\n");
 
   var FOOTER = "Inspired by the ACTFL Proficiency Guidelines. Not affiliated with or endorsed by ACTFL; results are not official ratings.";
-  var FOOTER_HTML = FOOTER + ' &middot; <a href="terms.html">Terms &amp; privacy</a>';
+  var FOOTER_HTML = FOOTER + ' &middot; <a href="terms.html" target="_blank" rel="noopener">Terms &amp; privacy</a>';
 
   function resolve(route) {
     return Object.prototype.hasOwnProperty.call(ROUTES, route) ? route : "";
