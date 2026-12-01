@@ -20,7 +20,7 @@
 
   var PILL_OF = {
     "": "", "exams": "", "listening": "", "reading": "", "listening-ru": "", "listening-es": "",
-    "speaking/exam": "", "speaking/sample": "", "terms": "",
+    "speaking/exam": "", "speaking/sample": "speaking/sample", "terms": "",
     "results": "results", "how": "how"
   };
 
@@ -38,6 +38,9 @@
     "  color: var(--muted, #6b7a99); font-weight: 600; }",
     ".navbar-where b { color: var(--text, #1a2030); font-weight: 700; }",
     ".navbar-sep { margin: 0 6px; opacity: 0.55; }",
+    ".navbar .exams-lang-row { flex: none; flex-wrap: nowrap; } .exams-lang-row[hidden] { display: none !important; }",
+    ".navbar .exams-lang-row .pill { padding: 3px 12px; min-height: 0; font-size: var(--fs-sm); }",
+    "@media (max-width: 820px), (max-height: 500px), (pointer: coarse) { .navbar .exams-lang-row .pill { padding-top: 8px; padding-bottom: 8px; } }",
     ".navbar.navbar-tight .navbar-where { display: none; }",
     ".navbar-links { flex: none; display: flex; gap: 8px; align-items: center; }",
     ".navbar-links a { white-space: nowrap; color: var(--muted, #6b7a99); text-decoration: none;",
@@ -121,10 +124,9 @@
     barEl = document.createElement("div");
     barEl.className = "navbar";
     barEl.innerHTML =
-      '<div class="navbar-left"><span class="navbar-where"><b>Language Proficiency Practice Tests</b><span class="navbar-sep">&middot;</span>' +
-      '<span id="navbar-page"></span></span></div>' +
+      '<div class="navbar-left"><span class="navbar-where"><b>Language Proficiency Tests</b></span></div>' +
       '<nav class="navbar-links">' +
-      linkHtml("", "Tests") + linkHtml("results", "Results") + linkHtml("how", "How it works") +
+      linkHtml("", "Tests") + linkHtml("results", "Results") + linkHtml("how", "How it works") + linkHtml("speaking/sample", "Sample result") +
       "</nav>";
     document.body.insertBefore(barEl, document.body.firstChild);
     pageEl = barEl.querySelector("#navbar-page");

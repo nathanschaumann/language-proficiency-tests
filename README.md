@@ -1,4 +1,4 @@
-# Language Proficiency Practice Tests
+# Language Proficiency Tests
 
 Find out your Spanish speaking level before test day. Listening tests in Spanish, Portuguese and Russian and a Portuguese reading test are free and run in the browser. The 14-question Spanish speaking test costs $10 per sitting and is rated by Claude on the server.
 

@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spanish Speaking Test - Language Proficiency Practice Tests</title>
+<title>Spanish Speaking Test - Language Proficiency Tests</title>
 <meta name="description" content="A 14-question Spanish speaking test that ends with an estimated level. $10 per test. Not an official rating.">
 <link rel="stylesheet" href="css/tokens.css">
 
@@ -371,9 +371,9 @@
       </div>
       <div class="card access-card" id="access-buy-card">
         <h2>Take the test</h2>
-        <p class="lede">One sitting, rated by Claude (AI) against a Novice-to-Superior scale. Not an official rating.</p>
+        <p class="lede">One sitting, rated against a Novice-to-Superior scale.</p>
         <div class="access-actions"><button class="btn" id="access-buy-btn" type="button">Start speaking test — $10</button></div>
-        <p class="lede access-small">Not useful? Email <a href="mailto:nathan@nathanslanguagelearningapp.com" target="_blank" rel="noopener">nathan@nathanslanguagelearningapp.com</a> within 7 days for a full refund.</p>
+        <p class="lede access-small">Not useful? Email <a href="mailto:nathan@nathanslanguagelearningapp.com" target="_blank" rel="noopener">nathan@nathanslanguagelearningapp.com</a> within 7 days for a full refund. Refunds are approved automatically, for any reason.</p>
         <p class="access-msg" id="access-buy-msg" role="status"></p>
       </div>
       <div class="card access-card">
@@ -1223,7 +1223,7 @@ function renderRatingSection(prefix, rating, detail) {
   ratingEl(prefix, "ready").style.display = "";
   if (!compact) {
     ratingEl(prefix, "rating").innerHTML =
-      `${escapeHtml(RATING_NAMES[code] || code)}` + (bandName !== (RATING_NAMES[code] || code) ? `<span class="band-tag">${escapeHtml(bandName)}</span>` : "");
+      `${escapeHtml(RATING_NAMES[code] || code)}` + (!(RATING_NAMES[code] || code).startsWith(bandName) ? `<span class="band-tag">${escapeHtml(bandName)}</span>` : "");
   }
   const floorCeiling = ratingEl(prefix, "floor-ceiling");
   if (floorCeiling) {
@@ -1944,23 +1944,11 @@ const App = {
     }
     this._showScreenNow("screen-results");
     window.NavBar.setPage("Sample result (illustrative)");
-    document.getElementById("results-sub").textContent =
-      `${fx.label} · Form ${fx.form} · ${fx.detail.length} prompts`;
+    document.getElementById("results-sub").style.display = "none";
     resetRatingSection("results", fx.detail);
     ratingEl("results", "loading").style.display = "none";
     ratingEl("results", "retry-btn").style.display = "none";
     document.getElementById("retake-btn").textContent = "Take the test — $10";
-    let banner = document.getElementById("sample-banner");
-    if (!banner) {
-      banner = document.createElement("div");
-      banner.id = "sample-banner";
-      banner.className = "rating-nokey";
-      banner.style.margin = "0 0 12px";
-      const mount = document.getElementById("results-rating-mount");
-      mount.parentNode.insertBefore(banner, mount);
-    }
-    banner.innerHTML = `<b>${escapeHtml(fx.label)}.</b> ${escapeHtml(fx.note)}`;
-    banner.style.display = "";
     renderRatingSection("results", fx.rating, fx.detail);
   }
 };

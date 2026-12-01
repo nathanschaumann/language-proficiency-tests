@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Language Proficiency Practice Tests: static site + a few fixed API routes.
+"""Language Proficiency Tests: static site + a few fixed API routes.
 
 Python 3 standard library only. Serves the site and:
   GET  /api/health          liveness (and whether payments/grading are configured, as booleans)

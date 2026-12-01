@@ -336,7 +336,7 @@ class LimitsAndStaticTests(Base):
     def test_static_serving_and_traversal(self):
         st, _, body, r = self.req("GET", "/")
         self.assertEqual(st, 200)
-        self.assertIn(b"Language Proficiency Practice Tests", body)
+        self.assertIn(b"Language Proficiency Tests", body)
         self.assertNotIn(b"old-address", body, "the old-address forward must be stripped on the new domain")
         self.assertNotIn(b"http-equiv=\"refresh\"", body)
         self.assertEqual(r.getheader("X-Content-Type-Options"), "nosniff")

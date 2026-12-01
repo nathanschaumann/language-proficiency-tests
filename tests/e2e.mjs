@@ -191,8 +191,8 @@ async function runSpeakingExam() {
 async function runSample() {
   await go("speaking.html?route=speaking/sample");
   await waitFor(`document.getElementById('screen-results').classList.contains('active')`);
-  const out = await ev(`({ banner: document.getElementById('sample-banner').textContent, rating: document.getElementById('results-rating').textContent, rows: document.querySelectorAll('#results-evidence-body tr').length, rationale: document.getElementById('results-rationale').textContent.length })`);
-  check(/Sample \(illustrative\)/.test(out.banner) && /Intermediate High/.test(out.rating) && out.rows === 14 && out.rationale > 50,
+  const out = await ev(`({ banner: !!document.getElementById('sample-banner'), rating: document.getElementById('results-rating').textContent, rows: document.querySelectorAll('#results-evidence-body tr').length, rationale: document.getElementById('results-rationale').textContent.length })`);
+  check(!out.banner && /Intermediate High/.test(out.rating) && out.rows === 14 && out.rationale > 50,
     `sample result renders (${out.rating}, ${out.rows} rows)`);
 }
 
@@ -248,12 +248,12 @@ try {
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await send("Page.addScriptToEvaluateOnNewDocument", { source: INIT });
   await go("index.html");
-  check(await ev(`document.title`) === "Language Proficiency Practice Tests", "hub loads");
+  check(await ev(`document.title`) === "Language Proficiency Tests", "hub loads");
   check(await ev(`document.querySelector('.site-footer').textContent.startsWith('Inspired by the ACTFL Proficiency Guidelines. Not affiliated')`), "footer disclaimer present");
   check(await ev(`document.getElementById('hub-title').textContent === 'Find out your Spanish speaking level before test day' && !/\\bexams?\\b/i.test(document.body.innerText)`), "hub leads with the pitch, with no visible \"exam\" wording");
-  check(await ev(`document.getElementById('hub-price').textContent === '$10 per speaking test · listening and reading free' && /within 7 days for a full refund/.test(document.getElementById('hub-note').textContent)`), "price line and refund line on the hub");
+  check(await ev(`!document.getElementById('hub-price') && /within 7 days for a full refund/.test(document.getElementById('hub-note').textContent)`), "no price line; refund line on the hub");
   check(await ev(`!document.querySelector('.home-link') && !/all projects|standalone copy|private study app/i.test(document.body.innerText)`), "no portfolio link or origin line");
-  check(await ev(`[...document.querySelectorAll('.navbar-links a')].map(a => a.textContent).join('|') === 'Tests|Results|How it works'`), "nav pills: Tests, Results, How it works (no Practice, no key pill)");
+  check(await ev(`[...document.querySelectorAll('.navbar-links a')].map(a => a.textContent).join('|') === 'Tests|Results|How it works|Sample result'` ) && await ev(`document.querySelector('.navbar #exams-lang-row') !== null`), "nav pills: Tests, Results, How it works, Sample result; language toggle in the bar (no Practice, no key pill)");
   check(await ev(`!!document.querySelector('.site-footer a[href="terms.html"]')`), "footer links to Terms & privacy");
   check(await ev(`document.getElementById('begin-speaking-exam-btn').textContent === 'Start speaking test — $10'`), "hub speaking button reads 'Start speaking test — $10'");
   await runListening("listening-es", "Spanish listening");

@@ -6,8 +6,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Language Proficiency Practice Tests</title>
-<meta property="og:title" content="Language Proficiency Practice Tests">
+<title>Language Proficiency Tests</title>
+<meta property="og:title" content="Language Proficiency Tests">
 <meta name="description" content="Find out your Spanish speaking level before test day. $10 per speaking test; listening and reading tests in Spanish, Portuguese and Russian are free. Not official ratings.">
 <meta property="og:description" content="Find out your Spanish speaking level before test day. $10 per speaking test; listening and reading tests in Spanish, Portuguese and Russian are free. Not official ratings.">
 <meta property="og:type" content="website">
@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://tests.nathanslanguagelearningapp.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
-<meta property="og:image:alt" content="Language Proficiency Practice Tests, with a screenshot of the tests page showing the Listening test and Speaking test cards.">
+<meta property="og:image:alt" content="Language Proficiency Tests, with a screenshot of the tests page showing the Listening test and Speaking test cards.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="css/tokens.css">
 
@@ -411,9 +411,7 @@
 <div class="screen" id="screen-start">
   <div class="start-header">
     <h1 class="pitch" id="hub-title">Find out your Spanish speaking level before test day</h1>
-    <p class="pitch-price" id="hub-price">$10 per speaking test · listening and reading free</p>
-    <p id="hub-sub">Timed practice tests that end with an estimated level. Not official ratings.</p>
-    <p class="hub-note pitch-refund" id="hub-note">Not useful? Email <a href="mailto:nathan@nathanslanguagelearningapp.com" target="_blank" rel="noopener">nathan@nathanslanguagelearningapp.com</a> within 7 days for a full refund. See a graded example first: <a href="speaking.html?route=speaking/sample" target="_blank" rel="noopener">sample result</a>.</p>
+    <p class="hub-note pitch-refund" id="hub-note">Not useful? Email <a href="mailto:nathan@nathanslanguagelearningapp.com" target="_blank" rel="noopener">nathan@nathanslanguagelearningapp.com</a> within 7 days for a full refund. Refunds are approved automatically, for any reason. See a graded example first: <a href="speaking.html?route=speaking/sample" target="_blank" rel="noopener">sample result</a>.</p>
   </div>
   <div class="start-body">
   <div class="hub-exams-wrap" id="hub-exams-wrap">
@@ -1019,6 +1017,8 @@ const App = {
   showScreen(id) {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
     document.getElementById(id).classList.add("active");
+    const langRow = document.getElementById("exams-lang-row");
+    if (langRow) langRow.hidden = id !== "screen-start";  // toggle sits in the top bar; only the test list uses it
     this.notifyExamState(id);
   },
 
@@ -1120,6 +1120,9 @@ const App = {
   },
 
   wireExamsLangToggle() {
+    // The language toggle lives in the top bar.
+    const bar = document.querySelector(".navbar"), row = document.getElementById("exams-lang-row");
+    if (bar && row) bar.insertBefore(row, bar.querySelector(".navbar-links"));
     document.getElementById("exams-lang-row").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-exam-lang]");
       if (btn) this.setExamsLang(btn.getAttribute("data-exam-lang"));
@@ -1129,6 +1132,13 @@ const App = {
 
   setExamsLang(lang, persist) {
     if (!EXAM_LANGS.includes(lang)) return;
+    const HUB_COPY = {
+      es: "Find out your Spanish speaking level before test day",
+      pt: "Find out your Portuguese level before test day",
+      ru: "Find out your Russian level before test day",
+    };
+    document.getElementById("hub-title").textContent = HUB_COPY[lang];
+    document.getElementById("hub-note").hidden = lang !== "es";  // refund + paid sample only apply to the paid Spanish test
     document.getElementById("hub-exams").setAttribute("data-lang", lang);
     for (const l of EXAM_LANGS) {
       const pill = document.getElementById(`exams-lang-${l}`);
@@ -1593,7 +1603,7 @@ const App = {
     document.getElementById("results-skill").textContent = sk.label;
     document.getElementById("results-rating").innerHTML =
       `${escapeHtml(report.ratingName)}` +
-      (bandName !== report.ratingName ? `<span class="band-tag">${escapeHtml(bandName)}</span>` : "");
+      (!report.ratingName.startsWith(bandName) ? `<span class="band-tag">${escapeHtml(bandName)}</span>` : "");
     document.getElementById("results-pair").innerHTML =
       `Rated on <b>${report.pairLevels.map(l => escapeHtml(RATING_NAMES[l])).join(" + ")}</b>: ` +
       `<b>${report.combined}/${report.combinedMax}</b>`;
